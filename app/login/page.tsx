@@ -26,7 +26,8 @@ export default function LoginPage() {
         router.push('/dashboard')
         router.refresh()
       } else {
-        setError('Invalid password. Access denied.')
+        const data = await res.json().catch(() => ({}))
+        setError(data.error || 'Invalid password. Access denied.')
       }
     } catch {
       setError('Connection error. Please try again.')
