@@ -10,7 +10,12 @@ export default async function SharePage({
 }: {
   params: { id: string }
 }) {
-  const link = await redis.hgetall(`link:${params.id}`)
+  let link: Record<string, any> | null = null
+  try {
+    link = await redis.hgetall(`link:${params.id}`)
+  } catch (err) {
+    console.error('Redis error in share page:', err)
+  }
 
   if (!link || !link.label) {
     notFound()

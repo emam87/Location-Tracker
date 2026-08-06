@@ -7,20 +7,29 @@ import BeaconPulse from '@/components/BeaconPulse'
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
-  const ids = ((await redis.smembers('links')) as string[]) || []
+  let ids: string[] = []
+  let items: any[] = []
+  let dbError: string | null = null
 
-  const items = await Promise.all(
-    ids.map(async (id) => {
-      const link = await redis.hgetall(`link:${id}`)
-      const location = await redis.hgetall(`location:${id}`)
-      return { id, link, location }
-    })
-  )
+  try {
+    ids = ((await redis.smembers('links')) as string[]) || []
 
-  items.sort(
-    (a: any, b: any) =>
-      (Number(b.link?.createdAt) || 0) - (Number(a.link?.createdAt) || 0)
-  )
+    items = await Promise.all(
+      ids.map(async (id) => {
+        const link = await redis.hgetall(`link:${id}`)
+        const location = await redis.hgetall(`location:${id}`)
+        return { id, link, location }
+      })
+    )
+
+    items.sort(
+      (a: any, b: any) =>
+        (Number(b.link?.createdAt) || 0) - (Number(a.link?.createdAt) || 0)
+    )
+  } catch (err: any) {
+    console.error('Redis error on dashboard:', err)
+    dbError = err?.message || 'Database connection error'
+  }
 
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-4 sm:px-6 py-6 sm:py-10">
@@ -34,6 +43,15 @@ export default async function DashboardPage() {
         </div>
         <SignOutButton />
       </div>
+
+      {dbError && (
+        <div className="mb-6 rounded-2xl border border-coral-error/30 bg-coral-error/10 p-4 text-xs sm:text-sm text-coral-error leading-relaxed">
+          <p className="font-bold mb-1">⚠️ Upstash Redis Database Connected Fail</p>
+          <p>
+            Vercel Project Settings ➔ Environment Variables-এ <code>UPSTASH_REDIS_REST_URL</code> এবং <code>UPSTASH_REDIS_REST_TOKEN</code> যোগ করুন।
+          </p>
+        </div>
+      )}
 
       {/* Generator Section */}
       <CreateLinkForm />

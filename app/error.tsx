@@ -24,6 +24,11 @@ export default function Error({
         <p className="mt-2 text-sm text-steel-muted">
           An unexpected error occurred while processing this request.
         </p>
+        {error?.message && (
+          <p className="mt-3 rounded-lg border border-coral-error/20 bg-coral-error/10 px-3 py-2 text-xs font-mono text-coral-error break-words">
+            {error.message}
+          </p>
+        )}
         <button
           onClick={() => reset()}
           className="mt-6 rounded-full bg-amber-beacon px-6 py-2.5 text-sm font-bold text-navy-dark shadow-[0_0_15px_rgba(245,166,35,0.25)] transition-all hover:bg-amber-beacon/90"
