@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { SESSION_COOKIE } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(req: Request) {
   const { password } = await req.json().catch(() => ({ password: '' }))
   const adminPassword = process.env.ADMIN_PASSWORD || 'admin123'
